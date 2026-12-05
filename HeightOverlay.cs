@@ -72,7 +72,12 @@ public sealed unsafe class HeightOverlay : IDisposable {
             return;
         }
 
-        using var locked = axisFont.Lock();
+        using var locked = axisFont.TryLock(out _);
+        if (locked == null) {
+            RestoreOwnHeightText();
+            return;
+        }
+
         var font = locked.ImFont;
         if (font.IsNull) {
             RestoreOwnHeightText();
